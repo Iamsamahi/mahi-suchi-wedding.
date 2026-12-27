@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#681d2b">
+  <meta name="description" content="মাহী ও শুচির বিবাহের নিমন্ত্রণ। আপনাদের উপস্থিতি ও দোয়া আমাদের আনন্দকে পূর্ণ করবে।">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="মাহী & শুচি — আমাদের বিয়ের নিমন্ত্রণ">
+  <meta property="og:description" content="দুই পরিবারের পক্ষ থেকে আপনাদের আন্তরিক নিমন্ত্রণ।">
+  <meta property="og:image" content="https://mahi-suchi-wedding.vercel.app/assets/og-preview.png">
+  <meta property="og:url" content="https://mahi-suchi-wedding.vercel.app/">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>মাহী & শুচি — আমাদের বিয়ের নিমন্ত্রণ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Galada&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+  <section id="cover" class="cover" aria-label="Wedding invitation cover">
+    <div class="cover-frame">
+      <p class="eyebrow" data-i18n="invite"></p>
+      <div class="seal" aria-hidden="true"><span>ম</span><i>♥</i><span>শ</span></div>
+      <div id="cover-art"></div>
+      <p class="cover-kicker" data-i18n="bism"></p>
+      <h1 id="cover-names"></h1>
+      <p class="cover-date" id="cover-date"></p>
+      <button id="open" class="open-button" type="button"><span data-i18n="open"></span><span aria-hidden="true">↗</span></button>
+      <p class="cover-foot" data-i18n="tap"></p>
+      <div class="envelope-scene" aria-hidden="true"><div class="envelope-letter"></div><div class="envelope-back"></div><div class="envelope-flap"></div><div class="envelope-front"></div><div class="envelope-wax">♥</div></div>
+    </div>
+  </section>
+
+  <main id="main" hidden>
+    <header class="hero section-dark">
+      <div class="hero-ornament" id="hero-art"></div>
+      <p class="eyebrow" data-i18n="bism"></p>
+      <p class="hero-intro" data-i18n="we"></p>
+      <h1 id="hero-names"></h1>
+      <p class="hero-date" id="hero-date"></p>
+      <div class="hero-flourish" aria-hidden="true">✦ ❧ ✦</div>
+    </header>
+
+    <section class="family section reveal">
+      <p class="section-kicker" data-i18n="fam"></p>
+      <h2 data-i18n="familyTitle"></h2>
+      <div class="family-grid">
+        <article class="family-card"><span class="family-dot">✦</span><p id="groom-parents"></p><h3 id="groom-full"></h3></article>
+        <div class="family-heart" aria-hidden="true">♥</div>
+        <article class="family-card"><span class="family-dot">✦</span><p id="bride-parents"></p><h3 id="bride-full"></h3></article>
+      </div>
+    </section>
+
+    <section class="countdown-section section-dark reveal">
+      <p class="section-kicker" data-i18n="countKicker"></p>
+      <h2 data-i18n="left"></h2>
+      <div class="count" id="count" aria-live="off"></div>
+      <p class="count-note" data-i18n="countNote"></p>
+    </section>
+
+    <section class="events-section section reveal">
+      <p class="section-kicker" data-i18n="eventKicker"></p>
+      <h2 data-i18n="when"></h2>
+      <div id="events" class="events-grid"></div>
+      <button id="download-ics" class="calendar-download" type="button" data-i18n="downloadIcs"></button>
+    </section>
+
+    <section id="story-section" class="story-section section section-dark reveal" hidden>
+      <p class="section-kicker" data-i18n="storyKicker"></p><h2 data-i18n="story"></h2><p id="story-copy" class="story-copy"></p>
+    </section>
+
+    <section id="gallery-section" class="gallery-section section reveal" hidden>
+      <p class="section-kicker" data-i18n="galleryKicker"></p><h2 data-i18n="moments"></h2><div id="gallery" class="gallery-grid"></div>
+    </section>
+
+    <section class="rsvp-section section section-dark reveal">
+      <p class="section-kicker" data-i18n="rsvpKicker"></p>
+      <h2 data-i18n="rsvp"></h2>
+      <p class="rsvp-intro" data-i18n="rsvpIntro"></p>
+      <form id="rsvp-form" novalidate>
+        <label for="guest-name" data-i18n="name"></label>
+        <input id="guest-name" name="name" autocomplete="name" maxlength="100" required>
+        <label for="attendance" data-i18n="attendance"></label>
+        <select id="attendance" name="attending"><option value="yes" data-i18n="yes"></option><option value="no" data-i18n="no"></option></select>
+        <div id="guest-count-wrap"><label for="guest-count" data-i18n="countLabel"></label><input id="guest-count" name="guests" type="number" min="1" max="10" value="1" inputmode="numeric"></div>
+        <fieldset id="event-choice-wrap"><legend data-i18n="eventsAttending"></legend><div id="event-choices" class="event-choices"></div></fieldset>
+        <label for="guest-note" data-i18n="note"></label>
+        <textarea id="guest-note" name="note" rows="3" maxlength="500"></textarea>
+        <label class="honeypot" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+        <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
+        <div class="rsvp-actions"><button class="button button-gold" type="submit" id="sheet-submit" data-i18n="saveRsvp"></button><button class="button button-outline" type="button" id="whatsapp-fallback" data-i18n="whatsappFallback"></button><button class="button button-outline" type="button" id="copy-rsvp" data-i18n="copyMessage"></button></div>
+        <p class="privacy-note" data-i18n="privacy"></p>
+      </form>
+    </section>
+
+    <footer class="closing section-dark">
+      <div class="closing-art" id="closing-art"></div>
+      <p class="section-kicker" data-i18n="closingKicker"></p>
+      <h2 data-i18n="bye"></h2>
+      <p id="closing-names"></p>
+      <span class="closing-flower" aria-hidden="true">✿</span>
+    </footer>
+  </main>
+
+  <div id="utility-bar" class="utility-bar" aria-label="Page controls">
+    <button id="lang" type="button" aria-label="Switch language">EN</button>
+    <button id="music" type="button" aria-label="Play music" aria-pressed="false">♫</button>
+  </div>
+  <script src="js/config.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
