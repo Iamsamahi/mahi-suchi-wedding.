@@ -80,7 +80,7 @@ The project must remain a lightweight static website. Do not migrate to React, N
 
 - Static Open Graph and Twitter card metadata are present in `index.html`.
 - `assets/og-preview.png` is an original 1200 × 630 preview graphic.
-- The Open Graph image currently uses a relative path. Before public sharing, change it to the absolute HTTPS URL for the deployed image, because social crawlers commonly require an absolute URL.
+- The Open Graph image uses the absolute HTTPS URL `https://mahi-suchi-wedding.vercel.app/assets/og-preview.png`. Update it if the production domain changes.
 - Gallery images are lazy-loaded and should be compressed WebP/JPEG files.
 - Google Fonts are requested for Bangla and Latin typography; fallback fonts must remain in place in CSS for blocked/slow font requests.
 
@@ -97,7 +97,8 @@ wedding-invitation/
 │   └── Code.gs                # Private Google Sheets RSVP receiver
 ├── assets/
 │   ├── og-preview.png         # 1200 × 630 social sharing preview
-│   └── photos/                # Add approved, optimized couple photos here
+│   └── photos/
+│       └── .gitkeep           # Keeps the empty gallery directory in Git
 ├── css/
 │   └── style.css              # Design tokens, layout, responsive styles, animation
 └── js/
@@ -105,6 +106,8 @@ wedding-invitation/
     ├── i18n.js                # All Bangla and English interface strings
     └── app.js                 # Rendering and interactive behavior
 ```
+
+`index.html` stays at the repository root so GitHub Pages and Vercel can serve it as the static-site entry point without extra build or routing configuration.
 
 ## 4. How to run locally
 
@@ -284,7 +287,7 @@ These are not complete until verified with the couple or tested against live ser
 - [ ] Configure `CONFIG.rsvpEndpoint` with the real `/exec` URL.
 - [ ] Test real RSVP submission, duplicate handling, invalid input, popup blocking and WhatsApp fallback.
 - [ ] Choose domain and static hosting provider.
-- [ ] Update `og:image` to an absolute HTTPS URL and verify the shared-link preview.
+- [ ] Verify the absolute `og:image` URL matches the deployed domain and confirm the shared-link preview.
 - [ ] Test at 320 px, 360 px, 390 px and desktop widths.
 - [ ] Test Android Chrome, iOS Safari and Facebook/Instagram in-app browsers.
 - [ ] Run Lighthouse mobile audits and target performance/accessibility scores of 90+.
