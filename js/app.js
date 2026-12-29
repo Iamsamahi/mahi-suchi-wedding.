@@ -23,46 +23,11 @@ function setLanguage(lang) {
   if (document.startViewTransition && !calm()) document.startViewTransition(render); else render();
 }
 function names() { return `${tx(CONFIG.groom)} ${L === "bn" ? "ও" : "&"} ${tx(CONFIG.bride)}`; }
-function calendarDates(event) {
-  if (timed(event)) {
-    const start = new Date(event.start), end = new Date(start.getTime() + 3 * 60 * 60 * 1000);
-    const utc = d => d.toISOString().replace(/[-:]|\.\d{3}/g, "");
-    return `${utc(start)}/${utc(end)}`;
-  }
-  const [y,m,d] = event.start.slice(0,10).split("-").map(Number);
-  const start = new Date(Date.UTC(y,m-1,d)); start.setUTCDate(start.getUTCDate()+1);
-  const next = `${start.getUTCFullYear()}${String(start.getUTCMonth()+1).padStart(2,"0")}${String(start.getUTCDate()).padStart(2,"0")}`;
-  return `${event.start.slice(0,10).replace(/-/g,"")}/${next}`;
-}
-function googleCalendar(event) {
-  const title = `${event.name[L]} — ${CONFIG.groom[L]} & ${CONFIG.bride[L]}`;
-  const params = new URLSearchParams({ action:"TEMPLATE", text:title, dates:calendarDates(event), details:event.line?.[L] || "", ...(event.place?.[L] ? {location:event.place[L]} : {}) });
-  return `https://calendar.google.com/calendar/render?${params.toString()}`;
-}
-function icsEscape(value) { return String(value || "").replace(/\\/g,"\\\\").replace(/\n/g,"\\n").replace(/,/g,"\\,").replace(/;/g,"\\;"); }
-function downloadCalendar() {
-  const stamp = new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
-  const entries = CONFIG.events.map(event => {
-    const title = `${event.name[L]} — ${CONFIG.groom[L]} & ${CONFIG.bride[L]}`;
-    const description = event.line?.[L] || "";
-    let dates;
-    if (timed(event)) {
-      const start = new Date(event.start), end = new Date(start.getTime()+3*3600000);
-      dates = `DTSTART:${start.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"")}\nDTEND:${end.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"")}`;
-    } else {
-      const [y,m,d] = event.start.slice(0,10).split("-").map(Number); const end = new Date(Date.UTC(y,m-1,d+1));
-      dates = `DTSTART;VALUE=DATE:${event.start.slice(0,10).replace(/-/g,"")}\nDTEND;VALUE=DATE:${end.toISOString().slice(0,10).replace(/-/g,"")}`;
-    }
-    return `BEGIN:VEVENT\nUID:${encodeURIComponent(event.name.en)}-${event.start}@mahi-suchi\nDTSTAMP:${stamp}\n${dates}\nSUMMARY:${icsEscape(title)}\nDESCRIPTION:${icsEscape(description)}${event.place?.[L] ? `\nLOCATION:${icsEscape(event.place[L])}` : ""}\nEND:VEVENT`;
-  }).join("\n");
-  const blob = new Blob([`BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Mahi and Suchi//Wedding Invitation//EN\nCALSCALE:GREGORIAN\nMETHOD:PUBLISH\n${entries}\nEND:VCALENDAR`.replace(/\n/g,"\r\n")], {type:"text/calendar;charset=utf-8"});
-  const url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = "mahi-suchi-wedding.ics"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
-}
 function eventMarkup(event, index) {
   const dateText = isValidDate(event.start) ? day(event.start) : T[L].tba;
   const timeText = timed(event) && isValidDate(event.start) ? fmt(event.start,{hour:"numeric",minute:"2-digit",hour12:true}) : "";
   const map = event.map ? `<a class="text-link" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.map)}">${T[L].map} ↗</a>` : "";
-  return `<article class="event-card reveal" style="--card-index:${index}"><span class="event-number">0${index+1}</span><div class="event-symbol" aria-hidden="true">${index===0?"✿":index===1?"❧":"✦"}</div><h3>${tx(event.name)}</h3><p class="event-line">${tx(event.line)}</p><p class="event-date">${esc(dateText)}</p>${timeText?`<p class="event-time">${esc(timeText)}</p>`:""}<p class="event-place">${event.place ? tx(event.place) : T[L].tba}</p><div class="event-links">${map}<a class="text-link" target="_blank" rel="noopener noreferrer" href="${esc(googleCalendar(event))}">${T[L].cal} ↗</a></div></article>`;
+  return `<article class="event-card reveal" style="--card-index:${index}"><span class="event-number">0${index+1}</span><div class="event-symbol" aria-hidden="true">${index===0?"✿":index===1?"❧":"✦"}</div><h3>${tx(event.name)}</h3><p class="event-line">${tx(event.line)}</p><p class="event-date">${esc(dateText)}</p>${timeText?`<p class="event-time">${esc(timeText)}</p>`:""}<p class="event-place">${event.place ? tx(event.place) : T[L].tba}</p>${map?`<div class="event-links">${map}</div>`:""}</article>`;
 }
 function render() {
   const formState = { name:$("#guest-name").value, attendance:$("#attendance").value, guests:$("#guest-count").value, note:$("#guest-note").value, selected:[...document.querySelectorAll('input[name="events"]:checked')].map(el=>el.value) };
@@ -154,7 +119,9 @@ function submitSheet(event) {
   const popup=window.open("about:blank","wedding-rsvp-result");
   if (!popup) { $("#form-status").textContent=T[L].popupBlocked; return; }
   const form=$("#rsvp-form");
-  const payload={...data, submissionId:(window.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`), language:L, website:form.elements.website.value};
+  // Save event names in English so the sheet is easy to filter and count.
+  const sheetEvents=data.attending === "yes" ? [...document.querySelectorAll('input[name="events"]:checked')].map(el=>CONFIG.events[Number(el.value)].name.en) : [];
+  const payload={...data, events:sheetEvents, submissionId:(window.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`), language:L, website:form.elements.website.value};
   const post=document.createElement("form"); post.method="POST"; post.action=CONFIG.rsvpEndpoint; post.target="wedding-rsvp-result"; post.hidden=true;
   Object.entries(payload).forEach(([key,value])=>{const input=document.createElement("input");input.type="hidden";input.name=key;input.value=Array.isArray(value)?value.join(" | "):String(value);post.append(input);});
   document.body.append(post); post.submit(); post.remove();
@@ -210,7 +177,6 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)playMusic(f
 $("#rsvp-form").addEventListener("submit",submitSheet);
 $("#whatsapp-fallback").addEventListener("click",sendWhatsApp);
 $("#copy-rsvp").addEventListener("click",copyRsvp);
-$("#download-ics").addEventListener("click",downloadCalendar);
 $("#attendance").addEventListener("change",()=>{const yes=$("#attendance").value==="yes";$("#guest-count-wrap").hidden=!yes;$("#event-choice-wrap").hidden=!yes;});
 $(".cover-frame").append($("#utility-bar"));
 render(); setInterval(tick,1000);

@@ -6,7 +6,7 @@ main{width:min(100%,760px);margin:0 auto;background:var(--ivory);box-shadow:0 0 
 @media(max-width:360px){.cover-frame{padding-inline:16px}.cover h1{font-size:2.45rem}.hero h1{font-size:2.6rem}.count{gap:4px}.count-unit b{font-size:1.45rem}.count-unit span{font-size:.63rem}.rsvp-actions{flex-direction:column}.button{flex-basis:auto;width:100%}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.js-motion .reveal{opacity:1;transform:none}}
 
-.calendar-download{margin-top:24px;padding:11px 18px;min-height:45px;border:1px solid var(--gold);background:transparent;color:var(--maroon);cursor:pointer;font:600 .9rem var(--body)}.calendar-download:hover{background:#ead9ba}
+
 
 #copy-fallback{width:100%;min-height:90px;padding:10px;background:#fffaf2;color:var(--ink);border:1px solid var(--gold);font:14px/1.5 var(--body)}
 
@@ -18,8 +18,8 @@ main{width:min(100%,760px);margin:0 auto;background:var(--ivory);box-shadow:0 0 
 main{overflow:clip}
 main>.utility-bar{position:sticky;top:0;padding-bottom:10px}
 .envelope-scene{cursor:pointer}
-.button,.open-button,.utility-bar button,.calendar-download{transition:transform .2s ease,background-color .25s ease,filter .2s ease}
-.button:active,.open-button:active,.utility-bar button:active,.calendar-download:active{transform:scale(.96)}
+.button,.open-button,.utility-bar button,
+.button:active,.open-button:active,.utility-bar button:active{transform:scale(.96)}
 
 /* opening: seal lifts, flap turns, card rises, cover fades */
 .cover{transition:opacity .5s ease,transform .5s ease}

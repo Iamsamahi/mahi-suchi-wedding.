@@ -49,14 +49,10 @@ The project must remain a lightweight static website. Do not migrate to React, N
 - All newly added visible interface strings must be supplied in both Bangla and English.
 - Bangla wording should be natural and respectful, not mechanically translated.
 
-### Countdown and calendar
+### Countdown
 
 - Countdown uses `CONFIG.weddingDate` and reaches zero at the configured date-time.
 - The current configured target is `2027-03-12T00:00:00+06:00` (Bangladesh time). **The couple must confirm that midnight is the intended Akdh countdown target.**
-- Each event has a Google Calendar link.
-- Date-only event values are treated as all-day events; do not invent a time.
-- A downloadable `.ics` calendar file is generated for non-Google calendar apps.
-- Timed events currently use a three-hour duration for calendar entries. Confirm or change this behavior if the couple specifies different durations.
 
 ### RSVP
 
@@ -248,13 +244,9 @@ The script creates a sheet named `RSVP Responses` with these columns:
 - The front-end uses a cross-origin form post to the Apps Script Web App, not a secret API key. Never put service-account credentials or private keys in browser JavaScript.
 - WhatsApp remains the fallback if the endpoint is not configured, the popup is blocked or saving fails.
 
-## 8. Calendar behavior
+## 8. Calendar
 
-- Google Calendar links are generated per event.
-- Date-only `start` values are represented as all-day events.
-- Timed events are represented with a three-hour duration in the current implementation. Confirm actual event duration before relying on this for final invitations.
-- The Calendar file control downloads `mahi-suchi-wedding.ics` for Apple Calendar, Outlook and other clients.
-- Keep unknown event times date-only. Never make up a time to make a calendar link look complete.
+Calendar links and the `.ics` download were removed. Do not add them back without approval.
 
 ## 9. Design and accessibility rules for future work
 
@@ -303,7 +295,6 @@ These are not complete until verified with the couple or tested against live ser
 5. **Personal details need confirmation.** Existing config values are preserved, but the couple has not yet confirmed all spellings and relationships.
 6. **Event times and venues are intentionally absent.** Do not invent them.
 7. **RSVP success feedback is shown on the Apps Script result page.** The invitation page's status text only indicates that a new submission tab was opened; the guest must read the result page to confirm acceptance.
-8. **Calendar duration for timed events is currently three hours.** Confirm whether that is suitable before adding timed events.
 9. **Static-site RSVP spam protection is limited.** For a large or sensitive guest list, consider a more robust server-side service only after approval.
 
 ## 12. Suggested next development session
@@ -313,7 +304,7 @@ Continue in this order:
 1. Read this README and inspect `js/config.js`, `js/app.js`, `js/i18n.js`, `css/style.css`, `index.html` and `apps-script/Code.gs` before editing.
 2. Run the project locally with `python -m http.server 8000`.
 3. Inspect at 320/360/390 px and desktop; fix any issues found rather than assuming the design is perfect.
-4. Review countdown date/time handling and calendar `.ics` timezone behavior, especially once real event times are supplied.
+4. Review countdown date/time handling, especially once real event times are supplied.
 5. Review RSVP popup lifecycle and test on actual mobile browsers. Improve status feedback only if it can reliably distinguish submitted, accepted and failed responses.
 6. Add the confirmed event details, photos and story only when supplied by the couple.
 7. Deploy Apps Script and run end-to-end RSVP tests.
