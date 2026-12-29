@@ -244,6 +244,8 @@ The script creates a sheet named `RSVP Responses` with these columns:
 - The front-end uses a cross-origin form post to the Apps Script Web App, not a secret API key. Never put service-account credentials or private keys in browser JavaScript.
 - WhatsApp remains the fallback if the endpoint is not configured, the popup is blocked or saving fails.
 
+> **RSVP form removed:** the site now shows a presence note instead. `apps-script/Code.gs` and the RSVP notes above are kept only in case the form returns.
+
 ## 8. Calendar
 
 Calendar links and the `.ics` download were removed. Do not add them back without approval.

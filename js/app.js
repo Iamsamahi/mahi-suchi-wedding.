@@ -30,12 +30,12 @@ function eventMarkup(event, index) {
   return `<article class="event-card reveal" style="--card-index:${index}"><span class="event-number">0${index+1}</span><div class="event-symbol" aria-hidden="true">${index===0?"✿":index===1?"❧":"✦"}</div><h3>${tx(event.name)}</h3><p class="event-line">${tx(event.line)}</p><p class="event-date">${esc(dateText)}</p>${timeText?`<p class="event-time">${esc(timeText)}</p>`:""}<p class="event-place">${event.place ? tx(event.place) : T[L].tba}</p>${map?`<div class="event-links">${map}</div>`:""}</article>`;
 }
 function render() {
-  const formState = { name:$("#guest-name").value, attendance:$("#attendance").value, guests:$("#guest-count").value, note:$("#guest-note").value, selected:[...document.querySelectorAll('input[name="events"]:checked')].map(el=>el.value) };
   const t = T[L]; document.documentElement.lang = L;
   $("#lang").textContent = L === "bn" ? "EN" : "বাং";
   $("#lang").setAttribute("aria-label", L === "bn" ? "ভাষা পরিবর্তন করুন" : "Switch language");
   $("#cover-art").innerHTML = alpona("alpona cover-alpona");
   $("#hero-art").innerHTML = alpona("alpona hero-alpona");
+  $("#presence-art").innerHTML = alpona("alpona presence-alpona");
   $("#closing-art").innerHTML = alpona("alpona closing-alpona");
   $("#cover-names").textContent = names(); $("#hero-names").textContent = names(); $("#closing-names").textContent = names();
   $("#cover-date").textContent = day(CONFIG.weddingDate); $("#hero-date").textContent = day(CONFIG.weddingDate);
@@ -43,13 +43,9 @@ function render() {
   $("#bride-parents").textContent = CONFIG.brideParents[L]; $("#bride-full").textContent = CONFIG.brideFull[L];
   document.querySelectorAll("[data-i18n]").forEach(el => { const value = t[el.dataset.i18n]; if (typeof value === "string") el.textContent = value; });
   $("#events").innerHTML = CONFIG.events.length ? CONFIG.events.map(eventMarkup).join("") : `<p>${t.noEvents}</p>`;
-  $("#event-choices").innerHTML = CONFIG.events.map((event,i) => `<label class="check-option"><input type="checkbox" name="events" value="${i}" ${formState.selected.includes(String(i))?"checked":""}><span>${tx(event.name)}</span></label>`).join("");
-  $("#guest-name").value=formState.name; $("#attendance").value=formState.attendance; $("#guest-count").value=formState.guests; $("#guest-note").value=formState.note;
   const storyText = CONFIG.story?.[L] || ""; $("#story-section").hidden = !storyText; $("#story-copy").textContent = storyText;
   const photos = Array.isArray(CONFIG.photos) ? CONFIG.photos : []; $("#gallery-section").hidden = photos.length === 0;
   $("#gallery").innerHTML = photos.map((src,i) => `<figure class="gallery-photo photo-${Math.min(photos.length,4)}"><img src="${esc(src)}" alt="${esc(t.guestPhoto)} ${i+1}" loading="lazy" decoding="async"></figure>`).join("");
-  $("#guest-count-wrap").hidden = $("#attendance").value === "no";
-  $("#event-choice-wrap").hidden = $("#attendance").value === "no";
   document.querySelectorAll(".sample-note").forEach(el=>el.remove());
   if (CONFIG.sample) { const note = document.createElement("p"); note.className="sample-note"; note.textContent=t.sample; $("#main").prepend(note); }
   if (opened) document.querySelectorAll(".event-card").forEach(el=>el.classList.add("is-visible"));
@@ -73,60 +69,6 @@ function tick() {
     b.textContent = text;
     if (!calm()) b.animate?.([{opacity:.25,transform:"translateY(-6px)"},{opacity:1,transform:"none"}], {duration:350,easing:"ease-out"});
   });
-}
-function formData() {
-  const name = $("#guest-name").value.trim(), attending = $("#attendance").value, guests = Number($("#guest-count").value);
-  const events = [...document.querySelectorAll('input[name="events"]:checked')].map(el => CONFIG.events[Number(el.value)]?.name[L]).filter(Boolean);
-  if (!name) return {error:T[L].needName, focus:$("#guest-name")};
-  if (attending === "yes" && (!Number.isInteger(guests) || guests < 1 || guests > 10)) return {error:T[L].invalidGuests,focus:$("#guest-count")};
-  if (attending === "yes" && events.length === 0) return {error:T[L].chooseEvent,focus:$("#event-choice-wrap")};
-  return {name,attending,guests:attending === "yes" ? guests : 0,events:attending === "yes" ? events : [],note:$("#guest-note").value.trim()};
-}
-function whatsappMessage(data) {
-  return `${T[L].name}: ${data.name}\n${data.attending === "yes" ? T[L].yes : T[L].no}${data.attending === "yes" ? `\n${T[L].countLabel}: ${data.guests}\n${T[L].eventsAttending}: ${data.events.join(", ")}` : ""}${data.note ? `\n${T[L].note}: ${data.note}` : ""}`;
-}
-function validateForm() {
-  const data = formData(); if (data.error) { $("#form-status").textContent=data.error; data.focus?.focus(); return null; }
-  $("#form-status").textContent=""; return data;
-}
-function sendWhatsApp() {
-  const data=validateForm(); if(!data)return;
-  const message=whatsappMessage(data);
-  if (!CONFIG.whatsapp) { $("#form-status").textContent=T[L].sheetMissing; return; }
-  const url=`https://wa.me/${encodeURIComponent(CONFIG.whatsapp)}?text=${encodeURIComponent(message)}`;
-  const link = document.createElement("a");
-  link.href = url; link.target = "_blank"; link.rel = "noopener noreferrer";
-  document.body.append(link); link.click(); link.remove();
-}
-async function copyRsvp() {
-  const data=validateForm(); if(!data)return;
-  const message=whatsappMessage(data);
-  try {
-    if (!navigator.clipboard?.writeText) throw new Error("Clipboard API unavailable");
-    await navigator.clipboard.writeText(message);
-    $("#form-status").textContent=T[L].copied;
-  } catch (_) {
-    let fallback=$("#copy-fallback");
-    if(!fallback){fallback=document.createElement("textarea");fallback.id="copy-fallback";fallback.readOnly=true;fallback.rows=4;fallback.setAttribute("aria-label",T[L].copyMessage);$("#rsvp-form").append(fallback);}
-    fallback.value=message;fallback.focus();fallback.select();
-    $("#form-status").textContent=T[L].copyFailed;
-  }
-}
-function submitSheet(event) {
-  event.preventDefault(); const data=validateForm(); if(!data)return;
-  if (!CONFIG.rsvpEndpoint) { $("#form-status").textContent=T[L].sheetMissing; return; }
-  // Open synchronously in the submit gesture to avoid mobile popup blockers.
-  const popup=window.open("about:blank","wedding-rsvp-result");
-  if (!popup) { $("#form-status").textContent=T[L].popupBlocked; return; }
-  const form=$("#rsvp-form");
-  // Save event names in English so the sheet is easy to filter and count.
-  const sheetEvents=data.attending === "yes" ? [...document.querySelectorAll('input[name="events"]:checked')].map(el=>CONFIG.events[Number(el.value)].name.en) : [];
-  const payload={...data, events:sheetEvents, submissionId:(window.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`), language:L, website:form.elements.website.value};
-  const post=document.createElement("form"); post.method="POST"; post.action=CONFIG.rsvpEndpoint; post.target="wedding-rsvp-result"; post.hidden=true;
-  Object.entries(payload).forEach(([key,value])=>{const input=document.createElement("input");input.type="hidden";input.name=key;input.value=Array.isArray(value)?value.join(" | "):String(value);post.append(input);});
-  document.body.append(post); post.submit(); post.remove();
-  $("#sheet-submit").disabled=true;
-  $("#form-status").textContent=T[L].sheetOpen;
 }
 function playMusic(on) {
   const button=$("#music"); button.setAttribute("aria-pressed",String(on)); button.textContent=on?"Ⅱ":"♫"; button.setAttribute("aria-label",on?T[L].pauseMusic||"Pause music":"Play music");
@@ -169,14 +111,8 @@ const queryLang=new URLSearchParams(location.search).get("lang");
 try { L=queryLang==="en"||queryLang==="bn"?queryLang:(localStorage.getItem("wedding-language")||"bn"); } catch (_) { L=queryLang==="en"?"en":"bn"; }
 $("#open").addEventListener("click",openInvitation);
 $(".envelope-scene").addEventListener("click",openInvitation);
-// without Google Sheets set up, WhatsApp is the main button
-if (!CONFIG.rsvpEndpoint) { $("#sheet-submit").hidden = true; $("#whatsapp-fallback").classList.replace("button-outline","button-gold"); }
 $("#lang").addEventListener("click",()=>setLanguage(L==="bn"?"en":"bn"));
 $("#music").addEventListener("click",()=>playMusic($("#music").getAttribute("aria-pressed")!=="true"));
 document.addEventListener("visibilitychange",()=>{if(document.hidden)playMusic(false);});
-$("#rsvp-form").addEventListener("submit",submitSheet);
-$("#whatsapp-fallback").addEventListener("click",sendWhatsApp);
-$("#copy-rsvp").addEventListener("click",copyRsvp);
-$("#attendance").addEventListener("change",()=>{const yes=$("#attendance").value==="yes";$("#guest-count-wrap").hidden=!yes;$("#event-choice-wrap").hidden=!yes;});
 $(".cover-frame").append($("#utility-bar"));
 render(); setInterval(tick,1000);

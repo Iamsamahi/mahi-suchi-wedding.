@@ -77,24 +77,12 @@
       <p class="section-kicker" data-i18n="galleryKicker"></p><h2 data-i18n="moments"></h2><div id="gallery" class="gallery-grid"></div>
     </section>
 
-    <section class="rsvp-section section section-dark reveal">
-      <p class="section-kicker" data-i18n="rsvpKicker"></p>
-      <h2 data-i18n="rsvp"></h2>
-      <p class="rsvp-intro" data-i18n="rsvpIntro"></p>
-      <form id="rsvp-form" novalidate>
-        <label for="guest-name" data-i18n="name"></label>
-        <input id="guest-name" name="name" autocomplete="name" maxlength="100" required>
-        <label for="attendance" data-i18n="attendance"></label>
-        <select id="attendance" name="attending"><option value="yes" data-i18n="yes"></option><option value="no" data-i18n="no"></option></select>
-        <div id="guest-count-wrap"><label for="guest-count" data-i18n="countLabel"></label><input id="guest-count" name="guests" type="number" min="1" max="10" value="1" inputmode="numeric"></div>
-        <fieldset id="event-choice-wrap"><legend data-i18n="eventsAttending"></legend><div id="event-choices" class="event-choices"></div></fieldset>
-        <label for="guest-note" data-i18n="note"></label>
-        <textarea id="guest-note" name="note" rows="3" maxlength="500"></textarea>
-        <label class="honeypot" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
-        <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
-        <div class="rsvp-actions"><button class="button button-gold" type="submit" id="sheet-submit" data-i18n="saveRsvp"></button><button class="button button-outline" type="button" id="whatsapp-fallback" data-i18n="whatsappFallback"></button><button class="button button-outline" type="button" id="copy-rsvp" data-i18n="copyMessage"></button></div>
-        <p class="privacy-note" data-i18n="privacy"></p>
-      </form>
+    <section class="presence-section section section-dark reveal">
+      <div class="presence-card">
+        <div id="presence-art" aria-hidden="true"></div>
+        <h2 data-i18n="presence"></h2>
+        <div class="presence-flourish" aria-hidden="true">✦ ❧ ✦</div>
+      </div>
     </section>
 
     <footer class="closing section-dark">
