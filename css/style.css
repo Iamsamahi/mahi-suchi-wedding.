@@ -66,3 +66,11 @@ html[lang="bn"] .eyebrow,html[lang="bn"] .section-kicker{letter-spacing:0;font-s
 .presence-alpona{width:min(120px,32vw);margin:0 auto 18px}
 .presence-section .presence-card h2{color:var(--maroon);margin:0;text-wrap:balance}
 .presence-flourish{color:var(--gold);letter-spacing:.5em;margin-top:16px}
+
+/* floral garlands in place of the two corner stars on the cover */
+.cover-frame:before,.cover-frame:after{content:"";position:absolute;pointer-events:none;background:no-repeat 0 0/contain;z-index:0}
+.cover-frame:before{top:0;left:0;width:clamp(96px,27vw,130px);aspect-ratio:130/270;background-image:url("../assets/garland-top.svg")}
+.cover-frame:after{top:auto;left:auto;bottom:0;right:0;width:clamp(96px,27vw,130px);aspect-ratio:130/140;background-image:url("../assets/garland-bottom.svg")}
+.cover-frame>*{position:relative;z-index:1}
+.cover-frame>.utility-bar{position:absolute;z-index:4}
+.cover .eyebrow{margin-top:32px}.cover-alpona{width:min(172px,46vw)}

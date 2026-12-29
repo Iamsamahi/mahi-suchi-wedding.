@@ -8,6 +8,7 @@ const day = (date) => fmt(date, { weekday: "long", day: "numeric", month: "long"
 const timed = (event) => String(event.start).includes("T");
 const isValidDate = (value) => !Number.isNaN(new Date(value).getTime());
 let opened = false, audioContext, musicTimer, noteIndex = 0;
+const musicNodes = new Set();
 const notes = [392,440,523,587,659,587,523,440,392,523,659,784,659,587,523,440];
 
 function alpona(className = "alpona") {
@@ -72,10 +73,23 @@ function tick() {
 }
 function playMusic(on) {
   const button=$("#music"); button.setAttribute("aria-pressed",String(on)); button.textContent=on?"Ⅱ":"♫"; button.setAttribute("aria-label",on?T[L].pauseMusic||"Pause music":"Play music");
-  clearInterval(musicTimer); if(!on)return;
+  clearInterval(musicTimer); musicNodes.forEach(o=>o.stop()); musicNodes.clear(); if(!on)return;
   const Audio=window.AudioContext||window.webkitAudioContext; if(!Audio)return;
   audioContext=audioContext||new Audio(); audioContext.resume().catch(()=>{});
-  musicTimer=setInterval(()=>{if(!audioContext||document.hidden)return;const osc=audioContext.createOscillator(),gain=audioContext.createGain(),now=audioContext.currentTime;osc.type="sine";osc.frequency.value=notes[noteIndex++%notes.length];gain.gain.setValueAtTime(.035,now);gain.gain.exponentialRampToValueAtTime(.001,now+.8);osc.connect(gain).connect(audioContext.destination);osc.start(now);osc.stop(now+.85);},650);
+  // Queue notes a little ahead so playback stays even when a background tab slows timers down.
+  let next=0;
+  const queue=()=>{
+    if(next<audioContext.currentTime) next=audioContext.currentTime+.05;
+    while(next<audioContext.currentTime+2.5){
+      const osc=audioContext.createOscillator(),gain=audioContext.createGain();
+      osc.type="sine";osc.frequency.value=notes[noteIndex++%notes.length];
+      gain.gain.setValueAtTime(.035,next);gain.gain.exponentialRampToValueAtTime(.001,next+.8);
+      osc.connect(gain).connect(audioContext.destination);osc.start(next);osc.stop(next+.85);
+      musicNodes.add(osc);osc.onended=()=>musicNodes.delete(osc);
+      next+=.65;
+    }
+  };
+  queue(); musicTimer=setInterval(queue,500);
 }
 let revealObserver;
 function setupReveal() {
@@ -98,7 +112,7 @@ function openInvitation() {
   const enter = () => {
     cover.hidden = true; $("#main").hidden = false; $("#main").prepend($("#utility-bar"));
     window.scrollTo({top:0,behavior:"instant"}); $("#main").classList.add("is-entering");
-    setupReveal(); playMusic(false);
+    setupReveal();
   };
   if (calm()) return enter();
   cover.classList.add("is-opening");
@@ -113,6 +127,7 @@ $("#open").addEventListener("click",openInvitation);
 $(".envelope-scene").addEventListener("click",openInvitation);
 $("#lang").addEventListener("click",()=>setLanguage(L==="bn"?"en":"bn"));
 $("#music").addEventListener("click",()=>playMusic($("#music").getAttribute("aria-pressed")!=="true"));
-document.addEventListener("visibilitychange",()=>{if(document.hidden)playMusic(false);});
+// Keep the guest's on/off choice across tab switches; wake audio if the browser paused it.
+document.addEventListener("visibilitychange",()=>{if(!document.hidden && $("#music").getAttribute("aria-pressed")==="true") audioContext?.resume().catch(()=>{});});
 $(".cover-frame").append($("#utility-bar"));
 render(); setInterval(tick,1000);
