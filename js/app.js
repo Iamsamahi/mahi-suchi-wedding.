@@ -22,7 +22,7 @@ function setLanguage(lang) {
   // cross-fade between languages where the browser supports it
   if (document.startViewTransition && !calm()) document.startViewTransition(render); else render();
 }
-function names() { return `${tx(CONFIG.groom)} ${L === "bn" ? "ও" : "&"} ${tx(CONFIG.bride)}`; }
+function names() { return L === "bn" ? `${tx(CONFIG.bride)} ও ${tx(CONFIG.groom)}` : `${tx(CONFIG.groom)} & ${tx(CONFIG.bride)}`; }
 function eventMarkup(event, index) {
   const dateText = isValidDate(event.start) ? day(event.start) : T[L].tba;
   const timeText = timed(event) && isValidDate(event.start) ? fmt(event.start,{hour:"numeric",minute:"2-digit",hour12:true}) : "";
